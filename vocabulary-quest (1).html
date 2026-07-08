@@ -1,0 +1,2398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Vocabulary Quest — A Spellbook Test of Word Power</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=IM+Fell+English+SC&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* dark academic / occult library palette */
+  --night: #0c111c;
+  --night-2: #141b2c;
+  --night-3: #1f2740;
+  --parchment: #ecdcb0;
+  --parchment-deep: #d4be88;
+  --parchment-soft: #c9b78a;
+  --brass: #c89b4a;
+  --brass-light: #e0b96a;
+  --copper: #b87333;
+  --emerald: #4ab87a;
+  --emerald-glow: #6dd99a;
+  --crimson: #c0394a;
+  --magic: #b478e0;
+  --magic-glow: #d6a8f0;
+  --ink: #1a1410;
+  --rule: #3a3424;
+  --rule-light: #5a4d2e;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--night);
+  color: var(--parchment);
+  font-family: 'Cormorant Garamond', serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(180, 120, 224, 0.08), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(200, 155, 74, 0.06), transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(20, 27, 44, 0.4), var(--night) 70%);
+  background-attachment: fixed;
+  position: relative;
+}
+
+/* parchment grain texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.85 0 0 0 0 0.65 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  opacity: 0.6;
+  z-index: 1;
+  mix-blend-mode: overlay;
+}
+
+/* drifting dust motes */
+.motes {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+.mote {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--brass-light);
+  box-shadow: 0 0 6px var(--brass-light);
+  opacity: 0.4;
+  animation: drift 18s linear infinite;
+}
+@keyframes drift {
+  0% { transform: translate(0, 100vh) scale(0.5); opacity: 0; }
+  10% { opacity: 0.5; }
+  90% { opacity: 0.4; }
+  100% { transform: translate(20px, -10vh) scale(1.2); opacity: 0; }
+}
+
+/* wand cursor — desktop only */
+#wand-cursor {
+  position: fixed;
+  width: 56px;
+  height: 56px;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.05s linear;
+  filter: drop-shadow(0 0 8px var(--magic-glow));
+}
+#wand-cursor.active { opacity: 1; }
+#wand-cursor svg { width: 100%; height: 100%; }
+@media (hover: none) {
+  #wand-cursor { display: none !important; }
+}
+
+/* hide system cursor on game screen */
+body.game-mode { cursor: none; }
+body.game-mode button, body.game-mode .clickable { cursor: none; }
+@media (hover: none) {
+  body.game-mode { cursor: auto; }
+  body.game-mode button { cursor: pointer; }
+}
+
+.stage {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px 60px;
+  min-height: 100vh;
+  position: relative;
+  z-index: 10;
+}
+
+.screen {
+  animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ WELCOME ============ */
+.welcome {
+  text-align: center;
+  padding-top: 4vh;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.welcome-emblem {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 24px;
+  filter: drop-shadow(0 0 20px rgba(200, 155, 74, 0.4));
+  animation: emblem-pulse 4s ease-in-out infinite;
+}
+@keyframes emblem-pulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(200, 155, 74, 0.4)); }
+  50% { transform: scale(1.05); filter: drop-shadow(0 0 30px rgba(200, 155, 74, 0.6)); }
+}
+
+.welcome-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.4em;
+  color: var(--brass);
+  margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.welcome-title {
+  font-family: 'IM Fell English SC', serif;
+  font-size: clamp(48px, 8vw, 78px);
+  line-height: 0.95;
+  color: var(--parchment);
+  margin-bottom: 12px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 30px rgba(200, 155, 74, 0.2);
+}
+
+.welcome-tagline {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 22px;
+  color: var(--parchment-deep);
+  margin-bottom: 36px;
+  font-weight: 300;
+}
+
+.welcome-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 28px 0;
+  color: var(--brass);
+}
+.welcome-divider::before,
+.welcome-divider::after {
+  content: '';
+  height: 1px;
+  width: 60px;
+  background: linear-gradient(90deg, transparent, var(--brass));
+}
+.welcome-divider::after {
+  background: linear-gradient(90deg, var(--brass), transparent);
+}
+
+.welcome-meta {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+}
+.welcome-meta-item {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  color: var(--parchment-soft);
+  text-transform: uppercase;
+}
+.welcome-meta-item strong {
+  display: block;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 24px;
+  letter-spacing: 0.05em;
+  color: var(--brass-light);
+  margin-bottom: 4px;
+  font-weight: 400;
+}
+
+.btn {
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  background: linear-gradient(180deg, var(--brass-light), var(--brass));
+  color: var(--night);
+  border: 1px solid var(--brass-light);
+  padding: 18px 48px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-transform: uppercase;
+  position: relative;
+  box-shadow: 0 4px 0 var(--copper), 0 6px 20px rgba(184, 115, 51, 0.4);
+}
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--copper), 0 10px 30px rgba(184, 115, 51, 0.6);
+  filter: brightness(1.1);
+}
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--copper), 0 2px 10px rgba(184, 115, 51, 0.4);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--parchment-deep);
+  border: 1px solid var(--rule-light);
+  box-shadow: none;
+}
+.btn-ghost:hover {
+  background: rgba(200, 155, 74, 0.08);
+  border-color: var(--brass);
+  color: var(--brass-light);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 10px rgba(200, 155, 74, 0.2);
+}
+
+.welcome-citation {
+  margin-top: 36px;
+  font-size: 13px;
+  color: var(--parchment-soft);
+  font-style: italic;
+  line-height: 1.7;
+  opacity: 0.7;
+}
+
+.mode-toggle {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--parchment-soft);
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  z-index: 100;
+}
+.mode-toggle .switch {
+  width: 36px;
+  height: 20px;
+  background: var(--night-3);
+  border: 1px solid var(--rule-light);
+  border-radius: 999px;
+  position: relative;
+  transition: all 0.2s;
+}
+.mode-toggle .switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: var(--parchment-deep);
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+.mode-toggle.active .switch { background: var(--brass); border-color: var(--brass-light); }
+.mode-toggle.active .switch::after { left: 18px; background: var(--night); }
+
+/* ============ QUESTION (gamified) ============ */
+.game-screen {
+  position: relative;
+}
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0 18px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 24px;
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--parchment-soft);
+}
+.game-header .level-tag {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--brass-light);
+}
+.game-header .level-tag .num {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+}
+.game-header .qcount {
+  color: var(--parchment-deep);
+}
+
+/* main game layout */
+.game-main {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 32px;
+  align-items: start;
+}
+
+.game-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ============ SPELLBOOK ============ */
+.spellbook {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  background:
+    linear-gradient(135deg, #f0e2b8 0%, #e8d49e 50%, #dcc485 100%);
+  border: 3px solid var(--rule-light);
+  border-radius: 4px;
+  padding: 36px 44px 40px;
+  box-shadow:
+    inset 0 0 0 1px var(--brass),
+    inset 0 0 30px rgba(120, 80, 30, 0.15),
+    0 8px 40px rgba(0, 0, 0, 0.6),
+    0 0 60px rgba(200, 155, 74, 0.15);
+  text-align: center;
+  margin-bottom: 36px;
+  color: var(--ink);
+  background-image:
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0 0.1 0 0 0 0.15 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(135deg, #f0e2b8 0%, #e8d49e 50%, #dcc485 100%);
+}
+
+/* corner glyphs on spellbook */
+.spellbook::before,
+.spellbook::after {
+  content: '✦';
+  position: absolute;
+  font-family: 'IM Fell English SC', serif;
+  color: var(--copper);
+  font-size: 20px;
+  opacity: 0.6;
+}
+.spellbook::before { top: 12px; left: 16px; }
+.spellbook::after { bottom: 12px; right: 16px; }
+
+.grimoire-label {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 0.4em;
+  color: var(--copper);
+  margin-bottom: 24px;
+  text-transform: uppercase;
+}
+
+.keyword {
+  font-family: 'IM Fell English SC', serif;
+  font-size: clamp(40px, 7vw, 64px);
+  color: var(--ink);
+  margin-bottom: 18px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, 0.5);
+}
+
+.context {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(18px, 2.5vw, 22px);
+  color: #4a3820;
+  line-height: 1.5;
+  margin-bottom: 24px;
+  font-weight: 400;
+}
+.context .key {
+  color: var(--ink);
+  font-weight: 600;
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-color: var(--copper);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.spell-prompt {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--copper);
+  text-transform: uppercase;
+  padding-top: 12px;
+  border-top: 1px solid rgba(120, 80, 30, 0.3);
+}
+
+/* ============ FLOATING BOOKS ============ */
+.books-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.book {
+  position: relative;
+  background: linear-gradient(135deg, var(--cover-1, #5a2a3a), var(--cover-2, #3a1825));
+  border: 2px solid var(--cover-edge, #8a4a5a);
+  border-left-width: 8px;
+  border-radius: 3px 5px 5px 3px;
+  padding: 22px 14px 18px;
+  min-height: 230px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
+  box-shadow:
+    inset 0 0 0 1px var(--cover-inner, rgba(255,255,255,0.08)),
+    inset 0 0 30px rgba(0,0,0,0.4),
+    0 6px 20px rgba(0,0,0,0.5);
+  animation: float-book 5s ease-in-out infinite;
+  font-family: 'Outfit', sans-serif;
+  color: var(--cover-text, #f0e2b8);
+  user-select: none;
+  overflow: hidden;
+}
+.book::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--cover-inner, rgba(240, 226, 184, 0.25));
+  border-radius: 2px;
+  pointer-events: none;
+}
+.book::after {
+  /* binding ribs on spine */
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 14%;
+  bottom: 14%;
+  width: 8px;
+  background-image:
+    linear-gradient(180deg,
+      transparent 10%, rgba(0,0,0,0.4) 10%, rgba(0,0,0,0.4) 14%, transparent 14%,
+      transparent 30%, rgba(0,0,0,0.4) 30%, rgba(0,0,0,0.4) 34%, transparent 34%,
+      transparent 60%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.4) 64%, transparent 64%,
+      transparent 80%, rgba(0,0,0,0.4) 80%, rgba(0,0,0,0.4) 84%, transparent 84%);
+}
+
+.book:nth-child(1) {
+  --cover-1: #5a2a3a; --cover-2: #2a1018;
+  --cover-edge: #8a4858; --cover-inner: rgba(240, 200, 160, 0.2);
+  --cover-text: #f0d8b8;
+  animation-delay: 0s;
+}
+.book:nth-child(2) {
+  --cover-1: #1f3a4a; --cover-2: #0a1820;
+  --cover-edge: #4a6878; --cover-inner: rgba(180, 220, 240, 0.15);
+  --cover-text: #d8e8f0;
+  animation-delay: -1.2s;
+}
+.book:nth-child(3) {
+  --cover-1: #2a4028; --cover-2: #0f1f0a;
+  --cover-edge: #5a7858; --cover-inner: rgba(200, 240, 180, 0.15);
+  --cover-text: #d8f0d0;
+  animation-delay: -2.4s;
+}
+.book:nth-child(4) {
+  --cover-1: #4a3010; --cover-2: #1f1408;
+  --cover-edge: #7a5a30; --cover-inner: rgba(240, 200, 140, 0.2);
+  --cover-text: #f0e0c0;
+  animation-delay: -3.6s;
+}
+
+@keyframes float-book {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-8px) rotate(-0.5deg); }
+  50% { transform: translateY(-4px) rotate(0.3deg); }
+  75% { transform: translateY(-10px) rotate(0.4deg); }
+}
+
+.book:hover:not(.disabled) {
+  transform: translateY(-12px) scale(1.04);
+  box-shadow:
+    inset 0 0 0 1px var(--cover-inner),
+    inset 0 0 30px rgba(0,0,0,0.4),
+    0 14px 30px rgba(0,0,0,0.6),
+    0 0 30px rgba(200, 155, 74, 0.3);
+  animation-play-state: paused;
+}
+
+.book .letter {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 28px;
+  color: var(--brass-light);
+  line-height: 1;
+  margin-bottom: 12px;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 12px rgba(224, 185, 106, 0.4);
+}
+.book .ornament {
+  font-size: 12px;
+  color: var(--brass);
+  margin-bottom: 10px;
+  opacity: 0.7;
+  letter-spacing: 0.5em;
+}
+.book .answer-text {
+  font-family: 'Outfit', sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 500;
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  letter-spacing: 0.005em;
+}
+
+.book.zapped-correct {
+  animation: zap-correct 0.6s ease-out;
+  border-color: var(--emerald-glow);
+  box-shadow:
+    inset 0 0 0 1px var(--emerald-glow),
+    inset 0 0 30px rgba(74, 184, 122, 0.4),
+    0 0 50px var(--emerald-glow),
+    0 0 100px rgba(74, 184, 122, 0.4);
+}
+@keyframes zap-correct {
+  0% { transform: scale(1); }
+  20% { transform: scale(1.1) rotate(-2deg); }
+  40% { transform: scale(0.95) rotate(1deg); }
+  100% { transform: scale(1); }
+}
+
+.book.zapped-wrong {
+  animation: zap-wrong 0.5s ease-out;
+  border-color: var(--crimson);
+  box-shadow:
+    inset 0 0 0 1px var(--crimson),
+    inset 0 0 30px rgba(192, 57, 74, 0.4),
+    0 0 30px var(--crimson);
+  filter: brightness(0.6) saturate(0.5);
+}
+@keyframes zap-wrong {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-2deg); }
+  40% { transform: translateX(8px) rotate(2deg); }
+  60% { transform: translateX(-4px); }
+}
+
+.book.reveal-correct {
+  border-color: var(--emerald-glow);
+  box-shadow:
+    inset 0 0 0 1px var(--emerald-glow),
+    inset 0 0 20px rgba(74, 184, 122, 0.3),
+    0 0 30px var(--emerald-glow);
+  animation: reveal-pulse 1s ease-in-out;
+}
+@keyframes reveal-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.book.dimmed {
+  opacity: 0.35;
+  filter: grayscale(0.5);
+}
+
+.book.disabled { cursor: default; pointer-events: none; }
+
+/* ============ POTION JAR ============ */
+.potion-area {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.potion-label {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: var(--brass);
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.potion-jar {
+  width: 90px;
+  height: 130px;
+  position: relative;
+  filter: drop-shadow(0 0 12px rgba(74, 184, 122, 0.3));
+}
+.potion-jar svg { width: 100%; height: 100%; overflow: visible; }
+
+.potion-count {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 22px;
+  color: var(--brass-light);
+  text-align: center;
+  letter-spacing: 0.05em;
+  margin-top: 4px;
+}
+.potion-count .total { color: var(--parchment-soft); font-size: 14px; }
+
+/* potion overflow celebration */
+.potion-jar.full {
+  animation: jar-celebrate 1s ease-in-out;
+}
+@keyframes jar-celebrate {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); filter: drop-shadow(0 0 25px var(--emerald-glow)); }
+}
+
+/* particles */
+.particle {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9000;
+  animation: burst 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes burst {
+  0% { transform: translate(0,0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.3); opacity: 0; }
+}
+.particle.green { background: var(--emerald-glow); box-shadow: 0 0 12px var(--emerald-glow); }
+.particle.red { background: var(--crimson); box-shadow: 0 0 12px var(--crimson); }
+.particle.gold { background: var(--brass-light); box-shadow: 0 0 12px var(--brass-light); }
+.particle.magic { background: var(--magic-glow); box-shadow: 0 0 12px var(--magic-glow); }
+
+/* sparkle traveling to jar */
+.spark-trail {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--emerald-glow);
+  box-shadow: 0 0 20px var(--emerald-glow);
+  pointer-events: none;
+  z-index: 9000;
+  transition: all 1s cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+/* ============ SECTION COMPLETE ============ */
+.section-complete {
+  text-align: center;
+  padding-top: 4vh;
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+.section-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--brass);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.section-score {
+  font-family: 'IM Fell English SC', serif;
+  font-size: clamp(80px, 14vw, 130px);
+  color: var(--parchment);
+  line-height: 1;
+  margin-bottom: 12px;
+  text-shadow: 0 0 40px rgba(200, 155, 74, 0.3);
+}
+.section-score .of { color: var(--brass); font-size: 0.5em; }
+
+.section-message {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 28px;
+  color: var(--brass-light);
+  margin-bottom: 18px;
+  letter-spacing: 0.04em;
+}
+
+.section-info {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  color: var(--parchment-deep);
+  line-height: 1.6;
+  margin-bottom: 36px;
+  font-style: italic;
+}
+.section-info strong {
+  color: var(--brass-light);
+  font-style: normal;
+}
+
+.section-divider {
+  margin: 28px auto;
+  color: var(--brass);
+  font-size: 14px;
+  letter-spacing: 1em;
+  opacity: 0.6;
+}
+
+/* ============ RESULTS ============ */
+.results { padding-top: 2vh; }
+
+.results-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--brass);
+  text-transform: uppercase;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.results-title {
+  font-family: 'IM Fell English SC', serif;
+  font-size: clamp(28px, 5vw, 42px);
+  color: var(--parchment);
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.vocab-display {
+  text-align: center;
+  margin-bottom: 36px;
+}
+.vocab-prefix {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 28px;
+  color: var(--brass);
+  letter-spacing: 0.05em;
+  display: block;
+  margin-bottom: 4px;
+}
+.vocab-size {
+  font-family: 'IM Fell English SC', serif;
+  font-size: clamp(80px, 18vw, 160px);
+  color: var(--brass-light);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0 30px rgba(224, 185, 106, 0.4),
+    0 0 60px rgba(180, 120, 224, 0.2);
+}
+.vocab-suffix {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--parchment-soft);
+  text-transform: uppercase;
+  margin-top: 8px;
+  display: block;
+}
+
+.rank-card {
+  background: linear-gradient(135deg, var(--night-2), var(--night-3));
+  border: 1px solid var(--rule-light);
+  border-radius: 4px;
+  padding: 28px 32px;
+  margin: 0 auto 32px;
+  max-width: 560px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 6px 30px rgba(0,0,0,0.4);
+}
+.rank-card::before, .rank-card::after {
+  content: '✦';
+  position: absolute;
+  color: var(--brass);
+  font-size: 14px;
+  opacity: 0.6;
+}
+.rank-card::before { top: 10px; left: 14px; }
+.rank-card::after { bottom: 10px; right: 14px; }
+.rank-eyebrow {
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--brass);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.rank-name {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 32px;
+  color: var(--parchment);
+  margin-bottom: 14px;
+  letter-spacing: 0.04em;
+}
+.rank-desc {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  color: var(--parchment-deep);
+  line-height: 1.6;
+  font-style: italic;
+}
+
+.hedge-note {
+  background: linear-gradient(135deg, rgba(180, 120, 224, 0.15), rgba(224, 185, 106, 0.1));
+  border: 1px solid var(--magic);
+  border-radius: 4px;
+  padding: 20px 24px;
+  margin: 0 auto 32px;
+  max-width: 560px;
+  text-align: center;
+}
+.hedge-note .wow {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 24px;
+  color: var(--magic-glow);
+  margin-bottom: 8px;
+  letter-spacing: 0.05em;
+}
+.hedge-note .text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  color: var(--parchment-deep);
+  line-height: 1.5;
+  font-style: italic;
+}
+
+.breakdown {
+  border: 1px solid var(--rule-light);
+  border-radius: 4px;
+  margin: 0 auto 32px;
+  max-width: 560px;
+  background: rgba(20, 27, 44, 0.5);
+}
+.breakdown-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--rule);
+  font-family: 'Cinzel', serif;
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--brass);
+  text-transform: uppercase;
+}
+.breakdown-row {
+  display: grid;
+  grid-template-columns: 36px 1fr auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 22px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.breakdown-row:last-of-type { border-bottom: none; }
+.breakdown-row .lvl {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 18px;
+  color: var(--parchment);
+}
+.breakdown-row .tag {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-light);
+  color: var(--parchment-soft);
+}
+.breakdown-row.tested .tag { color: var(--brass-light); border-color: var(--brass); }
+.breakdown-row.skipped .tag { color: var(--magic-glow); border-color: var(--magic); }
+.breakdown-row.assumed { opacity: 0.6; }
+.breakdown-row .frac { color: var(--parchment-deep); font-style: italic; }
+.breakdown-row .add {
+  font-family: 'IM Fell English SC', serif;
+  color: var(--parchment);
+  text-align: right;
+  min-width: 70px;
+}
+.breakdown-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 16px 22px;
+  background: var(--brass);
+  color: var(--night);
+  border-radius: 0 0 4px 4px;
+}
+.breakdown-total .label {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.breakdown-total .value {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 24px;
+}
+
+.results-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+
+.results-footer {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--parchment-soft);
+  font-style: italic;
+  opacity: 0.7;
+  line-height: 1.6;
+}
+
+/* ============ ACCESSIBLE MODE ============ */
+body.accessible-mode { background: #f4ede0; color: #1a1612; }
+body.accessible-mode::before { display: none; }
+body.accessible-mode .motes { display: none; }
+body.accessible-mode #wand-cursor { display: none; }
+body.accessible-mode { cursor: auto !important; }
+
+.acc-stage {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 32px 24px 60px;
+}
+.acc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #d4c5a8;
+  margin-bottom: 28px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8b7d6b;
+}
+.acc-progress-rail {
+  height: 4px;
+  background: #ebe1cd;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.acc-progress-fill {
+  height: 100%;
+  background: #c8552d;
+  transition: width 0.5s;
+}
+.acc-keyword {
+  font-family: 'IM Fell English SC', serif;
+  font-size: clamp(36px, 7vw, 56px);
+  color: #1a1612;
+  margin-bottom: 12px;
+}
+.acc-context {
+  font-family: 'Outfit', sans-serif;
+  font-size: 19px;
+  color: #4a3f33;
+  margin-bottom: 32px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.acc-context .key { color: #1a1612; font-weight: 600; }
+.acc-prompt {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #8b7d6b;
+  margin-bottom: 12px;
+  font-family: 'Cinzel', serif;
+}
+.acc-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.acc-option {
+  background: #ebe1cd;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+  padding: 14px 18px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: #1a1612;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  gap: 14px;
+  transition: all 0.2s;
+  width: 100%;
+  line-height: 1.4;
+}
+.acc-option .ltr {
+  font-weight: 600;
+  color: #c8552d;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.acc-option:hover:not(:disabled) {
+  border-color: #1a1612;
+  transform: translateX(4px);
+}
+.acc-option.correct { background: rgba(74, 184, 122, 0.2); border-color: #4ab87a; }
+.acc-option.wrong { background: rgba(192, 57, 74, 0.15); border-color: #c0394a; }
+.acc-option.fade { opacity: 0.4; }
+
+body.accessible-mode .btn {
+  background: #1a1612;
+  color: #f4ede0;
+  border-color: #1a1612;
+  box-shadow: 0 3px 0 #4a3f33;
+  letter-spacing: 0.2em;
+}
+body.accessible-mode .btn:hover {
+  background: #c8552d;
+  border-color: #c8552d;
+  box-shadow: 0 5px 0 #9c3f1f;
+}
+body.accessible-mode .btn-ghost {
+  background: transparent;
+  color: #1a1612;
+  border: 1.5px solid #1a1612;
+  box-shadow: none;
+}
+body.accessible-mode .mode-toggle { color: #4a3f33; }
+body.accessible-mode .mode-toggle .switch { background: #ebe1cd; border-color: #8b7d6b; }
+body.accessible-mode .mode-toggle.active .switch { background: #c8552d; border-color: #c8552d; }
+
+/* ============ MOBILE ============ */
+@media (max-width: 760px) {
+  .stage { padding: 20px 14px 40px; }
+  .game-main { grid-template-columns: 1fr; gap: 18px; }
+  .potion-area {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    flex-direction: row;
+    background: rgba(12, 17, 28, 0.85);
+    border: 1px solid var(--rule-light);
+    border-radius: 4px;
+    padding: 6px 10px;
+    backdrop-filter: blur(8px);
+    z-index: 50;
+    gap: 8px;
+    align-items: center;
+  }
+  .potion-label { display: none; }
+  .potion-jar { width: 32px; height: 46px; }
+  .potion-count { font-size: 14px; margin: 0; }
+  .game-header { padding-right: 110px; }
+  .spellbook { padding: 24px 22px 28px; max-width: 100%; }
+  .grimoire-label { margin-bottom: 14px; font-size: 9px; }
+  .keyword { font-size: clamp(36px, 9vw, 48px); margin-bottom: 12px; }
+  .context { font-size: 16px; margin-bottom: 16px; }
+  .books-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 100%; }
+  .book { min-height: 160px; padding: 18px 12px 14px; }
+  .book .letter { font-size: 22px; margin-bottom: 8px; }
+  .book .answer-text { font-size: 15px; }
+  .mode-toggle { top: 14px; right: 14px; }
+  .welcome { padding-top: 4vh; }
+}
+
+@media (max-width: 420px) {
+  .book { min-height: 150px; }
+  .book .answer-text { font-size: 14px; line-height: 1.35; }
+  .welcome-meta { gap: 18px; }
+  .welcome-meta-item { font-size: 9px; }
+  .welcome-meta-item strong { font-size: 18px; }
+}
+
+/* hide mobile-only items on desktop */
+@media (hover: hover) {
+  .accessible-hint { display: none; }
+}
+
+/* ============ STREAK COUNTER ============ */
+.streak-display {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(192, 57, 74, 0.9), rgba(224, 100, 50, 0.9));
+  border: 1px solid var(--brass-light);
+  padding: 8px 18px 8px 14px;
+  border-radius: 999px;
+  font-family: 'Cinzel', serif;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff5d8;
+  box-shadow: 0 4px 20px rgba(192, 57, 74, 0.5), 0 0 30px rgba(224, 185, 106, 0.3);
+  z-index: 200;
+  animation: streak-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+  text-shadow: 0 0 8px rgba(255, 245, 216, 0.6);
+}
+.streak-display .flame {
+  font-size: 18px;
+  animation: flicker 0.8s ease-in-out infinite alternate;
+}
+.streak-display .count {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 18px;
+  letter-spacing: 0.05em;
+  color: #fff5d8;
+}
+@keyframes streak-pop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-10px) scale(0.8); }
+  100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+@keyframes flicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); filter: brightness(1); }
+  50% { transform: scale(1.15) rotate(2deg); filter: brightness(1.3); }
+}
+.streak-display.legendary {
+  background: linear-gradient(135deg, rgba(180, 120, 224, 0.95), rgba(192, 57, 74, 0.95));
+  box-shadow: 0 4px 30px rgba(180, 120, 224, 0.6), 0 0 50px rgba(214, 168, 240, 0.5);
+}
+
+/* milestone banner */
+.milestone-banner {
+  position: fixed;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: 'IM Fell English SC', serif;
+  font-size: clamp(48px, 10vw, 88px);
+  color: var(--brass-light);
+  text-shadow:
+    0 0 30px var(--brass-light),
+    0 0 60px var(--magic-glow),
+    0 4px 0 rgba(0,0,0,0.5);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  z-index: 9500;
+  animation: milestone 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  white-space: nowrap;
+}
+@keyframes milestone {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(-10deg); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(2deg); }
+  60% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3) rotate(0deg); }
+}
+
+/* ============ FLOATING +1 POTION ============ */
+.float-up {
+  position: fixed;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 26px;
+  color: var(--emerald-glow);
+  pointer-events: none;
+  z-index: 9000;
+  text-shadow: 0 0 16px var(--emerald-glow), 0 2px 0 rgba(0,0,0,0.4);
+  animation: float-up-anim 1.6s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+}
+@keyframes float-up-anim {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.7); }
+  15% { opacity: 1; transform: translate(-50%, -12px) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -100px) scale(0.9); }
+}
+
+/* ============ MAGICAL SIGIL ============ */
+.sigil {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--brass-light);
+  z-index: 5;
+  animation: sigil-burst 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+.sigil svg { width: 110%; height: 110%; filter: drop-shadow(0 0 12px var(--brass-light)); }
+@keyframes sigil-burst {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  35% { opacity: 1; transform: scale(1.05) rotate(80deg); }
+  100% { opacity: 0; transform: scale(1.5) rotate(200deg); }
+}
+
+/* ============ SCREEN FLASH ============ */
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8000;
+  animation: screen-flash 0.5s ease-out forwards;
+}
+.screen-flash.green {
+  background: radial-gradient(circle at center, rgba(74, 184, 122, 0.4), transparent 60%);
+}
+.screen-flash.red {
+  background: radial-gradient(circle at center, rgba(192, 57, 74, 0.3), transparent 60%);
+}
+@keyframes screen-flash {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ============ WAND TRAIL ============ */
+.wand-spark {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--magic-glow);
+  box-shadow: 0 0 8px var(--magic-glow);
+  pointer-events: none;
+  z-index: 9998;
+  animation: wand-spark 0.7s ease-out forwards;
+}
+@keyframes wand-spark {
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+}
+
+/* ============ CELEBRATION CONFETTI ============ */
+.confetti {
+  position: fixed;
+  width: 8px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 8500;
+  animation: confetti-fall 2.5s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@keyframes confetti-fall {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--cx), 100vh) rotate(720deg); }
+}
+
+/* spellbook glow on correct */
+.spellbook.glow-correct {
+  animation: spellbook-glow 0.8s ease-out;
+}
+@keyframes spellbook-glow {
+  0%, 100% { box-shadow:
+    inset 0 0 0 1px var(--brass),
+    inset 0 0 30px rgba(120, 80, 30, 0.15),
+    0 8px 40px rgba(0, 0, 0, 0.6),
+    0 0 60px rgba(200, 155, 74, 0.15); }
+  40% { box-shadow:
+    inset 0 0 0 1px var(--emerald-glow),
+    inset 0 0 50px rgba(74, 184, 122, 0.3),
+    0 8px 40px rgba(0, 0, 0, 0.6),
+    0 0 100px var(--emerald-glow); }
+}
+</style>
+</head>
+<body>
+
+<!-- drifting dust motes -->
+<div class="motes" id="motes"></div>
+
+<!-- wand cursor (desktop only) -->
+<div id="wand-cursor">
+  <svg viewBox="0 0 60 60">
+    <defs>
+      <radialGradient id="wandGlow">
+        <stop offset="0%" stop-color="#d6a8f0" stop-opacity="0.9"/>
+        <stop offset="40%" stop-color="#b478e0" stop-opacity="0.4"/>
+        <stop offset="100%" stop-color="#b478e0" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="30" cy="30" r="22" fill="url(#wandGlow)"/>
+    <path d="M30,12 L33,27 L48,30 L33,33 L30,48 L27,33 L12,30 L27,27 Z"
+          fill="#e0b96a" stroke="#fff5d8" stroke-width="0.8" opacity="0.95"/>
+    <circle cx="30" cy="30" r="2.5" fill="#fff" opacity="0.9"/>
+  </svg>
+</div>
+
+<div class="stage">
+  <div id="root"></div>
+</div>
+
+<script>
+/* ===========================================================
+   QUESTION DATA — All 14 levels × 10 questions
+   =========================================================== */
+const TEST_DATA = {
+  1: [
+    {word:"see", sentence:"They <b>saw</b> it.", options:["cut","waited for","looked at","started"], correct:2},
+    {word:"time", sentence:"They have a lot of <b>time</b>.", options:["money","food","hours","friends"], correct:2},
+    {word:"period", sentence:"It was a difficult <b>period</b>.", options:["question","time","thing to do","book"], correct:1},
+    {word:"figure", sentence:"Is this the right <b>figure</b>?", options:["answer","place","time","number"], correct:3},
+    {word:"poor", sentence:"We are <b>poor</b>.", options:["have no money","feel happy","are very interested","do not like to work hard"], correct:0},
+    {word:"drive", sentence:"He <b>drives</b> fast.", options:["swims","learns","throws balls","uses a car"], correct:3},
+    {word:"jump", sentence:"She tried to <b>jump</b>.", options:["lie on top of the water","get off the ground suddenly","stop the car at the edge of the road","move very fast"], correct:1},
+    {word:"shoe", sentence:"Where is your <b>shoe</b>?", options:["the person who looks after you","the thing you keep your money in","the thing you use for writing","the thing you wear on your foot"], correct:3},
+    {word:"standard", sentence:"Her <b>standards</b> are very high.", options:["the bits at the back under her shoes","the marks she gets in school","the money she asks for","the levels she reaches in everything"], correct:3},
+    {word:"basis", sentence:"This was used as the <b>basis</b>.", options:["answer","place to take a rest","next step","main part"], correct:3},
+  ],
+  2: [
+    {word:"maintain", sentence:"Can they <b>maintain</b> it?", options:["keep it as it is","make it larger","get a better one than it","get it"], correct:0},
+    {word:"stone", sentence:"He sat on a <b>stone</b>.", options:["hard thing","kind of chair","soft thing on the floor","part of a tree"], correct:0},
+    {word:"upset", sentence:"I am <b>upset</b>.", options:["tired","famous","rich","unhappy"], correct:3},
+    {word:"drawer", sentence:"The <b>drawer</b> was empty.", options:["sliding box","place where cars are kept","cupboard to keep things cold","animal house"], correct:0},
+    {word:"patience", sentence:"He has no <b>patience</b>.", options:["will not wait happily","has no free time","has no faith","does not know what is fair"], correct:0},
+    {word:"nil", sentence:"His mark for that question was <b>nil</b>.", options:["very bad","nothing","very good","in the middle"], correct:1},
+    {word:"pub", sentence:"They went to the <b>pub</b>.", options:["place where people drink and talk","place that looks after money","large building with many shops","building for swimming"], correct:0},
+    {word:"circle", sentence:"Make a <b>circle</b>.", options:["rough picture","space with nothing in it","round shape","large hole"], correct:2},
+    {word:"microphone", sentence:"Please use the <b>microphone</b>.", options:["machine for making food hot","machine that makes sounds louder","machine that makes things look bigger","small telephone that can be carried around"], correct:1},
+    {word:"pro", sentence:"He's a <b>pro</b>.", options:["someone who is employed to find out important secrets","a stupid person","someone who writes for a newspaper","someone who is paid for playing sport"], correct:3},
+  ],
+  3: [
+    {word:"soldier", sentence:"He is a <b>soldier</b>.", options:["person in a business","student","person who uses metal","person in the army"], correct:3},
+    {word:"restore", sentence:"It has been <b>restored</b>.", options:["said again","given to a different person","given a lower price","made like new again"], correct:3},
+    {word:"jug", sentence:"He was holding a <b>jug</b>.", options:["a container for pouring liquids","an informal discussion","a soft cap","a weapon that explodes"], correct:0},
+    {word:"scrub", sentence:"He is <b>scrubbing</b> it.", options:["cutting shallow lines into it","repairing it","rubbing it hard to clean it","drawing simple pictures of it"], correct:2},
+    {word:"dinosaur", sentence:"The children were pretending to be <b>dinosaurs</b>.", options:["robbers who work at sea","very small creatures with human form but with wings","large creatures with wings that breathe fire","animals that lived a long time ago"], correct:3},
+    {word:"strap", sentence:"He broke the <b>strap</b>.", options:["promise","top cover","shallow dish for food","strip of material for holding things together"], correct:3},
+    {word:"pave", sentence:"It was <b>paved</b>.", options:["prevented from going through","divided","given gold edges","covered with a hard surface"], correct:3},
+    {word:"dash", sentence:"They <b>dashed</b> over it.", options:["moved quickly","moved slowly","fought","looked quickly"], correct:0},
+    {word:"rove", sentence:"He couldn't stop <b>roving</b>.", options:["getting drunk","travelling around","making a musical sound through closed lips","working hard"], correct:1},
+    {word:"lonesome", sentence:"He felt <b>lonesome</b>.", options:["ungrateful","very tired","lonely","full of energy"], correct:2},
+  ],
+  4: [
+    {word:"compound", sentence:"They made a new <b>compound</b>.", options:["agreement","thing made of two or more parts","group of people forming a business","guess based on past experience"], correct:1},
+    {word:"latter", sentence:"I agree with the <b>latter</b>.", options:["man from the church","reason given","last one","answer"], correct:2},
+    {word:"candid", sentence:"Please be <b>candid</b>.", options:["be careful","show sympathy","show fairness to both sides","say what you really think"], correct:3},
+    {word:"tummy", sentence:"Look at my <b>tummy</b>.", options:["cloth to cover the head","stomach","small furry animal","thumb"], correct:1},
+    {word:"quiz", sentence:"We made a <b>quiz</b>.", options:["thing to hold arrows","serious mistake","set of questions","box for birds to make nests in"], correct:2},
+    {word:"input", sentence:"We need more <b>input</b>.", options:["information, power, etc. put into something","workers","artificial filling for a hole in wood","money"], correct:0},
+    {word:"crab", sentence:"Do you like <b>crabs</b>?", options:["sea creatures that walk sideways","very thin small cakes","tight, hard collars","large black insects that sing at night"], correct:0},
+    {word:"vocabulary", sentence:"You will need more <b>vocabulary</b>.", options:["words","skill","money","guns"], correct:0},
+    {word:"remedy", sentence:"We found a good <b>remedy</b>.", options:["way to fix a problem","place to eat in public","way to prepare food","rule about numbers"], correct:0},
+    {word:"allege", sentence:"They <b>alleged</b> it.", options:["claimed it without proof","stole the ideas for it from someone else","provided facts to prove it","argued against the facts that supported it"], correct:0},
+  ],
+  5: [
+    {word:"deficit", sentence:"The company had a large <b>deficit</b>.", options:["spent a lot more money than it earned","went down a lot in value","had a plan for its spending that used a lot of money","had a lot of money in the bank"], correct:0},
+    {word:"weep", sentence:"He <b>wept</b>.", options:["finished his course","cried","died","worried"], correct:1},
+    {word:"nun", sentence:"We saw a <b>nun</b>.", options:["long thin creature that lives in the earth","terrible accident","woman following a strict religious life","unexplained bright light in the sky"], correct:2},
+    {word:"haunt", sentence:"The house is <b>haunted</b>.", options:["full of ornaments","rented","empty","full of ghosts"], correct:3},
+    {word:"compost", sentence:"We need some <b>compost</b>.", options:["strong support","help to feel better","hard stuff made of stones and sand stuck together","rotted plant material"], correct:3},
+    {word:"cube", sentence:"I need one more <b>cube</b>.", options:["sharp thing used for joining things","solid square block","tall cup with no saucer","piece of stiff paper folded in half"], correct:1},
+    {word:"miniature", sentence:"It is a <b>miniature</b>.", options:["a very small thing of its kind","an instrument to look at small objects","a very small living creature","a small line to join letters in handwriting"], correct:0},
+    {word:"peel", sentence:"Shall I <b>peel</b> it?", options:["let it sit in water for a long time","take the skin off it","make it white","cut it into thin pieces"], correct:1},
+    {word:"fracture", sentence:"They found a <b>fracture</b>.", options:["break","small piece","short coat","rare jewel"], correct:0},
+    {word:"bacterium", sentence:"They didn't find a single <b>bacterium</b>.", options:["small living thing causing disease","plant with red or orange flowers","animal that carries water on its back","thing that has been stolen and sold to a shop"], correct:0},
+  ],
+  6: [
+    {word:"devious", sentence:"Your plans are <b>devious</b>.", options:["tricky","well-developed","not well thought out","more expensive than necessary"], correct:0},
+    {word:"premier", sentence:"The <b>premier</b> spoke for an hour.", options:["person who works in a law court","university teacher","adventurer","head of the government"], correct:3},
+    {word:"butler", sentence:"They have a <b>butler</b>.", options:["man servant","machine for cutting up trees","private teacher","cool dark room under the house"], correct:0},
+    {word:"accessory", sentence:"They gave us some <b>accessories</b>.", options:["papers allowing us to enter a country","official orders","ideas to choose between","extra pieces"], correct:3},
+    {word:"threshold", sentence:"They raised the <b>threshold</b>.", options:["flag","point or line where something changes","roof inside a building","cost of borrowing money"], correct:1},
+    {word:"thesis", sentence:"She has completed her <b>thesis</b>.", options:["long written report of study carried out for a university degree","talk given by a judge at the end of a trial","first year of employment after becoming a teacher","extended course of hospital treatment"], correct:0},
+    {word:"strangle", sentence:"He <b>strangled</b> her.", options:["killed her by pressing her throat","gave her all the things she wanted","took her away by force","admired her greatly"], correct:0},
+    {word:"cavalier", sentence:"He treated her in a <b>cavalier</b> manner.", options:["without care","politely","awkwardly","as a brother would"], correct:0},
+    {word:"malign", sentence:"His <b>malign</b> influence is still felt.", options:["evil","good","very important","secret"], correct:0},
+    {word:"veer", sentence:"The car <b>veered</b>.", options:["went suddenly in another direction","moved shakily","made a very loud noise","slid sideways without the wheels turning"], correct:0},
+  ],
+  7: [
+    {word:"olive", sentence:"We bought <b>olives</b>.", options:["oily fruit","scented pink or red flowers","men's clothes for swimming","tools for digging up weeds"], correct:0},
+    {word:"quilt", sentence:"They made a <b>quilt</b>.", options:["statement about who should get their property when they die","firm agreement","thick warm cover for a bed","feather pen"], correct:2},
+    {word:"stealth", sentence:"They did it by <b>stealth</b>.", options:["spending a large amount of money","hurting someone so much that they agreed to their demands","moving secretly with extreme care and quietness","taking no notice of problems they met"], correct:2},
+    {word:"shudder", sentence:"The boy <b>shuddered</b>.", options:["spoke with a low voice","almost fell","shook","called out loudly"], correct:2},
+    {word:"bristle", sentence:"The <b>bristles</b> are too hard.", options:["questions","short stiff hairs","folding beds","bottoms of the shoes"], correct:1},
+    {word:"bloc", sentence:"They have joined this <b>bloc</b>.", options:["musical group","band of thieves","small group of soldiers who are sent ahead of others","group of countries sharing a purpose"], correct:3},
+    {word:"demography", sentence:"This book is about <b>demography</b>.", options:["the study of patterns of land use","the study of the use of pictures to show facts about numbers","the study of the movement of water","the study of population"], correct:3},
+    {word:"gimmick", sentence:"That's a good <b>gimmick</b>.", options:["thing for standing on to work high above the ground","small thing with pockets to hold money","attention-getting action or thing","clever plan or trick"], correct:3},
+    {word:"azalea", sentence:"This <b>azalea</b> is very pretty.", options:["small tree with many flowers growing in groups","light material made from natural threads","long piece of material worn by women in India","sea shell shaped like a fan"], correct:0},
+    {word:"yoghurt", sentence:"This <b>yoghurt</b> is disgusting.", options:["grey mud found at the bottom of rivers","unhealthy, open sore","thick, soured milk, often with sugar and flavouring","large purple fruit with soft flesh"], correct:2},
+  ],
+  8: [
+    {word:"erratic", sentence:"He was <b>erratic</b>.", options:["without fault","very bad","very polite","unsteady"], correct:3},
+    {word:"palette", sentence:"He lost his <b>palette</b>.", options:["basket for carrying fish","wish to eat food","young female companion","artist's board for mixing paints"], correct:3},
+    {word:"null", sentence:"His influence was <b>null</b>.", options:["had good results","was unhelpful","had no effect","was long-lasting"], correct:2},
+    {word:"kindergarten", sentence:"This is a good <b>kindergarten</b>.", options:["activity that allows you to forget your worries","place of learning for children too young for school","strong, deep bag carried on the back","place where you may borrow books"], correct:1},
+    {word:"eclipse", sentence:"There was an <b>eclipse</b>.", options:["a strong wind","a loud noise of something hitting the water","the killing of a large number of people","the sun hidden by a planet"], correct:3},
+    {word:"marrow", sentence:"This is the <b>marrow</b>.", options:["symbol that brings good luck to a team","soft centre of a bone","control for guiding a plane","increase in salary"], correct:1},
+    {word:"locust", sentence:"There were hundreds of <b>locusts</b>.", options:["insects with wings","unpaid helpers","people who do not eat meat","brightly coloured wild flowers"], correct:0},
+    {word:"authentic", sentence:"It is <b>authentic</b>.", options:["real","very noisy","old","like a desert"], correct:0},
+    {word:"cabaret", sentence:"We saw the <b>cabaret</b>.", options:["painting covering a whole wall","song and dance performance","small crawling insect","person who is half fish, half woman"], correct:1},
+    {word:"mumble", sentence:"He started to <b>mumble</b>.", options:["think deeply","shake uncontrollably","stay further behind the others","speak in an unclear way"], correct:3},
+  ],
+  9: [
+    {word:"hallmark", sentence:"Does it have a <b>hallmark</b>?", options:["stamp to show when to use it by","stamp to show the quality","mark to show it is approved by the royal family","mark or stain to prevent copying"], correct:1},
+    {word:"puritan", sentence:"He is a <b>puritan</b>.", options:["person who likes attention","person with strict morals","person with a moving home","person who hates spending money"], correct:1},
+    {word:"monologue", sentence:"Now he has a <b>monologue</b>.", options:["single piece of glass to hold over his eye to help him to see better","long turn at talking without being interrupted","position with all the power","picture made by joining letters together in interesting ways"], correct:1},
+    {word:"weir", sentence:"We looked at the <b>weir</b>.", options:["person who behaves strangely","wet, muddy place with water plants","old metal musical instrument played by blowing","thing built across a river to control the water"], correct:3},
+    {word:"whim", sentence:"He had lots of <b>whims</b>.", options:["old gold coins","female horses","strange ideas with no motive","sore red lumps"], correct:2},
+    {word:"perturb", sentence:"I was <b>perturbed</b>.", options:["made to agree","worried","very puzzled","very wet"], correct:1},
+    {word:"regent", sentence:"They chose a <b>regent</b>.", options:["an irresponsible person","a person to run a meeting for a time","a ruler acting in place of the king","a person to represent them"], correct:2},
+    {word:"octopus", sentence:"They saw an <b>octopus</b>.", options:["a large bird that hunts at night","a ship that can go under water","a machine that flies by means of turning blades","a sea creature with eight legs"], correct:3},
+    {word:"fen", sentence:"The story is set in the <b>fens</b>.", options:["low land partly covered by water","a piece of high land with few trees","a block of poor-quality houses in a city","a time long ago"], correct:0},
+    {word:"lintel", sentence:"He painted the <b>lintel</b>.", options:["beam over the top of a door or window","small boat used for getting to land from a big boat","beautiful tree with spreading branches and green fruit","board showing the scene in a theatre"], correct:0},
+  ],
+  10: [
+    {word:"awe", sentence:"They looked at the mountain with <b>awe</b>.", options:["worry","interest","wonder","respect"], correct:2},
+    {word:"peasantry", sentence:"He did a lot for the <b>peasantry</b>.", options:["local people","place of worship","businessmen's club","poor farmers"], correct:3},
+    {word:"egalitarian", sentence:"This organization is <b>egalitarian</b>.", options:["does not provide much information about itself to the public","dislikes change","frequently asks a court of law for a judgement","treats everyone who works for it as if they are equal"], correct:3},
+    {word:"mystique", sentence:"He has lost his <b>mystique</b>.", options:["his healthy body","the secret way he makes other people think he has special power or skill","the woman who has been his lover while he is married to someone else","the hair on his top lip"], correct:1},
+    {word:"upbeat", sentence:"I'm feeling really <b>upbeat</b> about it.", options:["upset","good","hurt","confused"], correct:1},
+    {word:"cranny", sentence:"We found it in the <b>cranny</b>!", options:["sale of unwanted objects","narrow opening","space for storing things under the roof of a house","large wooden box"], correct:1},
+    {word:"pigtail", sentence:"Does she have a <b>pigtail</b>?", options:["a rope of hair made by twisting bits together","a lot of cloth hanging behind a dress","a plant with pale pink flowers that hang down in short bunches","a lover"], correct:0},
+    {word:"crowbar", sentence:"He used a <b>crowbar</b>.", options:["heavy iron pole with a curved end","false name","sharp tool for making holes in leather","light metal walking stick"], correct:0},
+    {word:"ruck", sentence:"He got hurt in the <b>ruck</b>.", options:["hollow between the stomach and the top of the leg","pushing and shoving","group of players gathered round the ball in some ball games","race across a field of snow"], correct:2},
+    {word:"lectern", sentence:"He stood at the <b>lectern</b>.", options:["desk to hold a book at a height for reading","table or block used for church sacrifices","place where you buy drinks","very edge"], correct:0},
+  ],
+  11: [
+    {word:"excrete", sentence:"This was <b>excreted</b> recently.", options:["pushed or sent out","made clear","discovered by a science experiment","put on a list of illegal things"], correct:0},
+    {word:"mussel", sentence:"They bought <b>mussels</b>.", options:["small glass balls for playing a game","shellfish","large purple fruits","pieces of soft paper to keep the clothes clean when eating"], correct:1},
+    {word:"yoga", sentence:"She has started <b>yoga</b>.", options:["handwork done by knotting thread","a form of exercise for body and mind","a game where a cork stuck with feathers is hit between two players","a type of dance from eastern countries"], correct:1},
+    {word:"counterclaim", sentence:"They made a <b>counterclaim</b>.", options:["a demand made by one side in a law case to match the other side's demand","a request for a shop to take back things with faults","an agreement between two companies to exchange work","a top cover for a bed"], correct:0},
+    {word:"puma", sentence:"They saw a <b>puma</b>.", options:["small house made of mud bricks","tree from hot, dry countries","very strong wind that sucks up anything in its path","large wild cat"], correct:3},
+    {word:"pallor", sentence:"His <b>pallor</b> caused them concern.", options:["his unusually high temperature","his lack of interest in anything","his group of friends","the paleness of his skin"], correct:3},
+    {word:"aperitif", sentence:"She had an <b>aperitif</b>.", options:["a long chair for lying on with just one place to rest an arm","a private singing teacher","a large hat with tall feathers","a drink taken before a meal"], correct:3},
+    {word:"hutch", sentence:"Please clean the <b>hutch</b>.", options:["thing with metal bars to keep dirt out of water pipes","space in the back of a car for bags","metal piece in the middle of a bicycle wheel","cage for small animals"], correct:3},
+    {word:"emir", sentence:"We saw the <b>emir</b>.", options:["bird with long curved tail feathers","woman who cares for other people's children in Eastern countries","Middle Eastern chief with power in his land","house made from blocks of ice"], correct:2},
+    {word:"hessian", sentence:"She bought some <b>hessian</b>.", options:["oily pinkish fish","stuff producing a happy state of mind","coarse cloth","strong-tasting root for flavouring food"], correct:2},
+  ],
+  12: [
+    {word:"haze", sentence:"We looked through the <b>haze</b>.", options:["small round window in a ship","unclear air","strips of wood or plastic to cover a window","list of names"], correct:1},
+    {word:"spleen", sentence:"His <b>spleen</b> was damaged.", options:["knee bone","organ found near the stomach","pipe taking waste water from a house","respect for himself"], correct:1},
+    {word:"soliloquy", sentence:"That was an excellent <b>soliloquy</b>!", options:["song for six people","short clever saying with a deep meaning","entertainment using lights and music","speech in the theatre by a character who is alone"], correct:3},
+    {word:"reptile", sentence:"She looked at the <b>reptile</b>.", options:["old hand-written book","animal with cold blood and a hard outside","person who sells things by knocking on doors","picture made by sticking many small pieces of different colours together"], correct:1},
+    {word:"alum", sentence:"This contains <b>alum</b>.", options:["a poisonous substance from a common plant","a soft material made of artificial threads","a tobacco powder once put in the nose","a chemical compound usually involving aluminium"], correct:3},
+    {word:"refectory", sentence:"We met in the <b>refectory</b>.", options:["room for eating","office where legal papers can be signed","room for several people to sleep in","room with glass walls for growing plants"], correct:0},
+    {word:"caffeine", sentence:"This contains a lot of <b>caffeine</b>.", options:["a substance that makes you sleepy","threads from very tough leaves","ideas that are not correct","a substance that makes you excited"], correct:3},
+    {word:"impale", sentence:"He nearly got <b>impaled</b>.", options:["charged with a serious offence","put in prison","stuck through with a sharp instrument","involved in a dispute"], correct:2},
+    {word:"coven", sentence:"She is the leader of a <b>coven</b>.", options:["a small singing group","a business that is owned by the workers","a secret society","a group of church women who follow a strict religious life"], correct:2},
+    {word:"trill", sentence:"He practised the <b>trill</b>.", options:["ornament in a piece of music","type of stringed instrument","way of throwing a ball","dance step of turning round very fast on the toes"], correct:0},
+  ],
+  13: [
+    {word:"ubiquitous", sentence:"Many weeds are <b>ubiquitous</b>.", options:["are difficult to get rid of","have long, strong roots","are found in most countries","die away in the winter"], correct:2},
+    {word:"talon", sentence:"Just look at those <b>talons</b>!", options:["high points of mountains","sharp hooks on the feet of a hunting bird","heavy metal coats to protect against weapons","people who make fools of themselves without realizing it"], correct:1},
+    {word:"rouble", sentence:"He had a lot of <b>roubles</b>.", options:["very precious red stones","distant members of his family","Russian money","moral or other difficulties in the mind"], correct:2},
+    {word:"jovial", sentence:"He was very <b>jovial</b>.", options:["low on the social scale","likely to criticize others","full of fun","friendly"], correct:2},
+    {word:"communiqué", sentence:"I saw their <b>communiqué</b>.", options:["critical report about an organization","garden owned by many members of a community","printed material used for advertising","official announcement"], correct:3},
+    {word:"plankton", sentence:"We saw a lot of <b>plankton</b>.", options:["poisonous weeds that spread very quickly","very small plants or animals found in water","trees producing hard wood","grey clay that often causes land to slip"], correct:1},
+    {word:"skylark", sentence:"We watched a <b>skylark</b>.", options:["show with aeroplanes flying in patterns","man-made object going round the earth","person who does funny tricks","small bird that flies high as it sings"], correct:3},
+    {word:"beagle", sentence:"He owns two <b>beagles</b>.", options:["fast cars with roofs that fold down","large guns that can shoot many people quickly","small dogs with long ears","houses built at holiday places"], correct:2},
+    {word:"atoll", sentence:"The <b>atoll</b> was beautiful.", options:["low island made of coral round a sea-water lake","work of art created by weaving pictures from fine thread","small crown with many precious jewels worn in the evening by women","place where a river flows through a narrow place full of large rocks"], correct:0},
+    {word:"didactic", sentence:"The story is very <b>didactic</b>.", options:["tries hard to teach something","is very difficult to believe","deals with exciting actions","is written in a way which makes the reader unsure of the meaning"], correct:0},
+  ],
+  14: [
+    {word:"canonical", sentence:"These are <b>canonical</b> examples.", options:["examples which break the usual rules","examples taken from a religious book","regular and widely accepted examples","examples discovered very recently"], correct:2},
+    {word:"atop", sentence:"He was <b>atop</b> the hill.", options:["at the bottom of","at the top of","on this side of","on the far side of"], correct:1},
+    {word:"marsupial", sentence:"It is a <b>marsupial</b>.", options:["an animal with hard feet","a plant that grows for several years","a plant with flowers that turn to face the sun","an animal with a pocket for babies"], correct:3},
+    {word:"augur", sentence:"It <b>augured</b> well.", options:["promised good things for the future","agreed well with what was expected","had a colour that looked good with something else","rang with a clear, beautiful sound"], correct:0},
+    {word:"bawdy", sentence:"It was very <b>bawdy</b>.", options:["unpredictable","enjoyable","rushed","rude"], correct:3},
+    {word:"gauche", sentence:"He was <b>gauche</b>.", options:["talkative","flexible","awkward","determined"], correct:2},
+    {word:"thesaurus", sentence:"She used a <b>thesaurus</b>.", options:["a kind of dictionary","a chemical compound","a special way of speaking","an injection just under the skin"], correct:0},
+    {word:"erythrocyte", sentence:"It is an <b>erythrocyte</b>.", options:["a medicine to reduce pain","a red part of the blood","a reddish white metal","a member of the whale family"], correct:1},
+    {word:"cordillera", sentence:"They were stopped by the <b>cordillera</b>.", options:["a special law","an armed ship","a line of mountains","the eldest son of the king"], correct:2},
+    {word:"limpid", sentence:"He looked into her <b>limpid</b> eyes.", options:["clear","tearful","deep brown","beautiful"], correct:0},
+  ],
+};
+
+const LEVEL_NAMES = {
+  1:"First", 2:"Second", 3:"Third", 4:"Fourth", 5:"Fifth", 6:"Sixth", 7:"Seventh",
+  8:"Eighth", 9:"Ninth", 10:"Tenth", 11:"Eleventh", 12:"Twelfth", 13:"Thirteenth", 14:"Fourteenth"
+};
+
+const STARTING_LEVEL = 5;
+const QUESTIONS_PER_LEVEL = 10;
+const MAX_QUESTIONS = 30;
+
+/* ===========================================================
+   STATE
+   =========================================================== */
+let state = null;
+let accessibleMode = false;
+
+function initState() {
+  state = {
+    currentLevel: STARTING_LEVEL,
+    questionIndex: 0,
+    sectionScore: 0,
+    totalQuestions: 0,
+    testedLevels: {},
+    skippedLevels: new Set(),
+    levelOrder: [],
+    currentQuestions: [],
+    optionOrder: [],
+    shuffledCorrect: 0,
+    awaitingNext: false,
+    streak: 0,
+  };
+  loadSection(STARTING_LEVEL);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function loadSection(level) {
+  state.currentLevel = level;
+  state.questionIndex = 0;
+  state.sectionScore = 0;
+  state.currentQuestions = shuffle(TEST_DATA[level]);
+  state.levelOrder.push(level);
+  loadQuestionOptions();
+}
+
+function loadQuestionOptions() {
+  const q = state.currentQuestions[state.questionIndex];
+  const indices = [0, 1, 2, 3];
+  state.optionOrder = shuffle(indices);
+  state.shuffledCorrect = state.optionOrder.indexOf(q.correct);
+}
+
+/* NEW LOGIC: skip 2 on 9-10, advance 1 on 6-8, retreat 1 on 0-5 */
+function decideNextLevel(score, currentLevel) {
+  if (score >= 9) {
+    if (currentLevel + 1 <= 14) state.skippedLevels.add(currentLevel + 1);
+    return currentLevel + 2;
+  } else if (score >= 6) {
+    return currentLevel + 1;
+  } else {
+    return currentLevel - 1;
+  }
+}
+
+function calculateVocabSize() {
+  let total = 0;
+  const tested = state.testedLevels;
+  const levels = Object.keys(tested).map(Number);
+  if (levels.length === 0) return { total: 0, breakdown: [] };
+  const lowestTested = Math.min(...levels);
+  const breakdown = [];
+  for (let level = 1; level <= 14; level++) {
+    let contribution = 0, type = 'untested';
+    if (tested[level] !== undefined) {
+      contribution = tested[level] * 100;
+      type = 'tested';
+    } else if (state.skippedLevels.has(level)) {
+      contribution = 1000;
+      type = 'skipped';
+    } else if (level < lowestTested) {
+      contribution = 1000;
+      type = 'assumed';
+    }
+    total += contribution;
+    if (type !== 'untested') breakdown.push({ level, type, contribution, score: tested[level] });
+  }
+  return { total, breakdown };
+}
+
+/* hedge if highest tested level ended on 9-10 — student may know more */
+function shouldHedge() {
+  const levels = Object.keys(state.testedLevels).map(Number);
+  if (levels.length === 0) return false;
+  const highestTested = Math.max(...levels);
+  const highScore = state.testedLevels[highestTested];
+  return highScore >= 9 && state.totalQuestions >= MAX_QUESTIONS;
+}
+
+function getRank(vocabSize) {
+  if (vocabSize >= 8000) return { name: "Confident Reader", desc: "You have the language you need to understand most texts. Well done!" };
+  if (vocabSize >= 7000) return { name: "Impressive Vocabulary", desc: "You can understand the vocabulary in almost everything you read. Keep up the great work!" };
+  if (vocabSize >= 5000) return { name: "Confident Communicator", desc: "You can navigate most everyday situations but expanding your vocabulary might still be a personal goal." };
+  if (vocabSize >= 3000) return { name: "Steady Learner", desc: "You have a growing vocabulary that can help you understand some everyday readings. Keep building from here." };
+  return { name: "Developer", desc: "Keep reading and listening in English to build your vocabulary. You might want to focus on learning the words on the Academic Word List to super-power your growth." };
+}
+
+/* ===========================================================
+   RENDERING
+   =========================================================== */
+const root = document.getElementById('root');
+const wandCursor = document.getElementById('wand-cursor');
+
+function render(html) { root.innerHTML = html; }
+
+function setBodyClass() {
+  document.body.classList.toggle('accessible-mode', accessibleMode);
+}
+
+/* track wand cursor position + last pointer for lightning origin */
+let lastPointerX = window.innerWidth / 2;
+let lastPointerY = 80;
+document.addEventListener('mousemove', (e) => {
+  lastPointerX = e.clientX;
+  lastPointerY = e.clientY;
+  wandCursor.style.left = e.clientX + 'px';
+  wandCursor.style.top = e.clientY + 'px';
+  /* throttled sparkle trail */
+  if (document.body.classList.contains('game-mode') && Math.random() < 0.18) {
+    const s = document.createElement('div');
+    s.className = 'wand-spark';
+    s.style.left = (e.clientX + (Math.random() - 0.5) * 10) + 'px';
+    s.style.top = (e.clientY + (Math.random() - 0.5) * 10) + 'px';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 700);
+  }
+});
+document.addEventListener('touchstart', (e) => {
+  if (e.touches[0]) {
+    lastPointerX = e.touches[0].clientX;
+    lastPointerY = e.touches[0].clientY;
+  }
+}, { passive: true });
+
+/* spawn drifting motes */
+function spawnMotes() {
+  const motesEl = document.getElementById('motes');
+  for (let i = 0; i < 14; i++) {
+    const m = document.createElement('div');
+    m.className = 'mote';
+    m.style.left = Math.random() * 100 + '%';
+    m.style.animationDelay = (-Math.random() * 18) + 's';
+    m.style.animationDuration = (14 + Math.random() * 10) + 's';
+    motesEl.appendChild(m);
+  }
+}
+spawnMotes();
+
+/* ===== WELCOME ===== */
+function renderWelcome() {
+  document.body.classList.remove('game-mode');
+  wandCursor.classList.remove('active');
+
+  if (accessibleMode) {
+    setBodyClass();
+    render(`
+      <div class="acc-stage">
+        <div class="screen welcome" style="text-align:center;padding-top:6vh;">
+          <div class="mode-toggle ${accessibleMode ? 'active' : ''}" onclick="toggleAccessible()">
+            <span>Accessible</span>
+            <span class="switch"></span>
+          </div>
+          <div class="welcome-eyebrow" style="color:#8b7d6b">Vocabulary Size Test</div>
+          <h1 class="welcome-title" style="color:#1a1612;text-shadow:none">Vocabulary Quest</h1>
+          <p class="welcome-tagline" style="color:#4a3f33">An adaptive estimate of your English word power</p>
+          <div class="welcome-meta">
+            <div class="welcome-meta-item" style="color:#8b7d6b"><strong style="color:#c8552d">~7</strong>Minutes</div>
+            <div class="welcome-meta-item" style="color:#8b7d6b"><strong style="color:#c8552d">30</strong>Questions</div>
+            <div class="welcome-meta-item" style="color:#8b7d6b"><strong style="color:#c8552d">14K</strong>Word Bands</div>
+          </div>
+          <button class="btn" onclick="startTest()">Begin</button>
+          <p class="welcome-citation" style="color:#8b7d6b">The Vocabulary Size Test was developed by Nation &amp; Beglar (2007).</p>
+        </div>
+      </div>
+    `);
+    return;
+  }
+
+  setBodyClass();
+  render(`
+    <div class="screen welcome">
+      <div class="mode-toggle ${accessibleMode ? 'active' : ''}" onclick="toggleAccessible()">
+        <span>Accessible</span>
+        <span class="switch"></span>
+      </div>
+      <svg class="welcome-emblem" viewBox="0 0 100 100">
+        <defs>
+          <radialGradient id="emblemGlow"><stop offset="0%" stop-color="#e0b96a"/><stop offset="100%" stop-color="#c89b4a"/></radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="44" fill="none" stroke="url(#emblemGlow)" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="url(#emblemGlow)" stroke-width="0.8" opacity="0.7"/>
+        <path d="M50,18 L54,46 L82,50 L54,54 L50,82 L46,54 L18,50 L46,46 Z" fill="url(#emblemGlow)" opacity="0.95"/>
+        <circle cx="50" cy="50" r="4" fill="#fff5d8"/>
+      </svg>
+      <div class="welcome-eyebrow">A Spellbook Test of Word Power</div>
+      <h1 class="welcome-title">Vocabulary Quest</h1>
+      <p class="welcome-tagline">Cast your knowledge upon the floating books</p>
+      <div class="welcome-divider">✦</div>
+      <div class="welcome-meta">
+        <div class="welcome-meta-item"><strong>~7</strong>Minutes</div>
+        <div class="welcome-meta-item"><strong>30</strong>Questions</div>
+        <div class="welcome-meta-item"><strong>14K</strong>Word Bands</div>
+      </div>
+      <button class="btn" onclick="startTest()">Begin the Quest</button>
+      <p class="welcome-citation">
+        The Vocabulary Size Test was developed by Nation &amp; Beglar (2007).
+      </p>
+    </div>
+  `);
+}
+
+/* ===== QUESTION ===== */
+function renderQuestion() {
+  if (accessibleMode) {
+    renderQuestionAccessible();
+    return;
+  }
+  document.body.classList.add('game-mode');
+  wandCursor.classList.add('active');
+  setBodyClass();
+
+  const q = state.currentQuestions[state.questionIndex];
+  const sectionLabel = LEVEL_NAMES[state.currentLevel];
+  const fillPct = (state.sectionScore / QUESTIONS_PER_LEVEL) * 100;
+
+  const optionsHtml = state.optionOrder.map((origIdx, displayIdx) => {
+    const letter = String.fromCharCode(65 + displayIdx);
+    return `
+      <button class="book clickable" onclick="zapBook(this, ${displayIdx})" data-idx="${displayIdx}">
+        <div class="ornament">✦ ✦ ✦</div>
+        <div class="letter">${letter}</div>
+        <div class="answer-text">${q.options[origIdx]}</div>
+      </button>
+    `;
+  }).join('');
+
+  render(`
+    <div class="screen game-screen">
+      <div class="game-header">
+        <span class="level-tag"><span class="num">${state.currentLevel}K</span> · ${sectionLabel} Band</span>
+        <span class="qcount">Q ${state.totalQuestions + 1} / ${MAX_QUESTIONS}</span>
+      </div>
+
+      <div class="game-main">
+        <div class="game-stage">
+          <div class="spellbook">
+            <div class="grimoire-label">— ✦ Grimoire ✦ —</div>
+            <div class="keyword">${q.word}</div>
+            <div class="context">${q.sentence.replace(/<b>/g,'<span class="key">').replace(/<\/b>/g,'</span>')}</div>
+            <div class="spell-prompt">Zap the closest meaning</div>
+          </div>
+
+          <div class="books-grid">
+            ${optionsHtml}
+          </div>
+        </div>
+
+        <div class="potion-area">
+          <div class="potion-label">Potion</div>
+          <div class="potion-jar" id="potion-jar">
+            ${renderPotionJar(fillPct)}
+          </div>
+          <div class="potion-count"><span id="potion-num">${state.sectionScore}</span><span class="total">/10</span></div>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function renderPotionJar(fillPct) {
+  /* fillPct 0-100. Liquid uses CSS transforms for reliable animation.
+     Jar interior runs from y=42 (under cork) to y=120 (bottom curve start).
+     Interior height = 78. Liquid is a fixed-size rect translated down when empty. */
+  const interiorH = 78;
+  const offset = (1 - fillPct / 100) * interiorH;
+  return `
+    <svg viewBox="0 0 90 130">
+      <defs>
+        <linearGradient id="liquidGrad" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#6dd99a"/>
+          <stop offset="50%" stop-color="#4ab87a"/>
+          <stop offset="100%" stop-color="#2a8050"/>
+        </linearGradient>
+        <linearGradient id="glassGrad" x1="0" x2="1">
+          <stop offset="0%" stop-color="rgba(255,255,255,0.15)"/>
+          <stop offset="50%" stop-color="rgba(255,255,255,0.05)"/>
+          <stop offset="100%" stop-color="rgba(255,255,255,0.12)"/>
+        </linearGradient>
+        <clipPath id="jarClip">
+          <path d="M22,42 L22,108 Q22,122 38,122 L52,122 Q68,122 68,108 L68,42 Z"/>
+        </clipPath>
+      </defs>
+      <!-- cork stopper -->
+      <rect x="28" y="22" width="34" height="14" rx="2" fill="#7a4f2a" stroke="#c89b4a" stroke-width="1"/>
+      <rect x="26" y="32" width="38" height="6" rx="1" fill="#5a3a1a" stroke="#c89b4a" stroke-width="0.8"/>
+      <!-- jar body -->
+      <path d="M22,42 L22,108 Q22,122 38,122 L52,122 Q68,122 68,108 L68,42 Z"
+            fill="url(#glassGrad)" stroke="#c89b4a" stroke-width="2"/>
+      <!-- liquid (clipped, animated via transform) -->
+      <g clip-path="url(#jarClip)">
+        <g class="liquid-group" style="transform: translateY(${offset}px); transition: transform 0.9s cubic-bezier(0.4,0,0.6,1);">
+          <rect class="liquid-fill" x="22" y="42" width="46" height="80" fill="url(#liquidGrad)"/>
+          <ellipse class="liquid-surface" cx="45" cy="42" rx="23" ry="2.5" fill="#6dd99a" opacity="0.9">
+            <animate attributeName="ry" values="2.5;3.5;2.5" dur="2s" repeatCount="indefinite"/>
+          </ellipse>
+        </g>
+        <!-- bubbles, always present -->
+        <circle cx="32" cy="100" r="2" fill="#a0e8c0" opacity="0">
+          <animate attributeName="cy" values="115;48" dur="3s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;0.7;0" dur="3s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="50" cy="100" r="1.5" fill="#a0e8c0" opacity="0">
+          <animate attributeName="cy" values="115;48" dur="2.4s" repeatCount="indefinite" begin="0.7s"/>
+          <animate attributeName="opacity" values="0;0.6;0" dur="2.4s" repeatCount="indefinite" begin="0.7s"/>
+        </circle>
+        <circle cx="58" cy="100" r="1.2" fill="#a0e8c0" opacity="0">
+          <animate attributeName="cy" values="115;48" dur="2.8s" repeatCount="indefinite" begin="1.4s"/>
+          <animate attributeName="opacity" values="0;0.5;0" dur="2.8s" repeatCount="indefinite" begin="1.4s"/>
+        </circle>
+      </g>
+      <!-- jar highlight reflection -->
+      <path d="M28,52 Q28,108 32,118" stroke="rgba(255,255,255,0.25)" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+function zapBook(bookEl, displayIdx) {
+  if (state.awaitingNext) return;
+  state.awaitingNext = true;
+
+  const correctIdx = state.shuffledCorrect;
+  const isCorrect = displayIdx === correctIdx;
+  if (isCorrect) state.sectionScore++;
+
+  /* fire lightning bolt from wand to book */
+  const bookRect = bookEl.getBoundingClientRect();
+  const bookCx = bookRect.left + bookRect.width / 2;
+  const bookCy = bookRect.top + bookRect.height / 2;
+  const boltColor = isCorrect ? '#6dd99a' : '#c0394a';
+  drawLightning(lastPointerX, lastPointerY, bookCx, bookCy, boltColor);
+
+  /* haptic feedback on mobile */
+  if (navigator.vibrate) navigator.vibrate(isCorrect ? [30, 20, 30] : 80);
+
+  const allBooks = document.querySelectorAll('.book');
+  allBooks.forEach((b, i) => {
+    b.classList.add('disabled');
+    if (i !== displayIdx && i !== correctIdx) b.classList.add('dimmed');
+  });
+
+  if (isCorrect) {
+    state.streak++;
+    bookEl.classList.add('zapped-correct');
+    /* sigil blooms a beat after the bolt lands */
+    setTimeout(() => drawSigil(bookEl), 150);
+    /* particle burst */
+    setTimeout(() => burstParticles(bookEl, 'green', 22), 200);
+    /* spellbook glows */
+    const spellbook = document.querySelector('.spellbook');
+    if (spellbook) {
+      spellbook.classList.add('glow-correct');
+      setTimeout(() => spellbook.classList.remove('glow-correct'), 800);
+    }
+    /* floating "+1 ✦" text rises from book */
+    setTimeout(() => spawnFloatText(bookCx, bookCy - 10, '+1 ✦'), 250);
+    /* spark trail to potion jar */
+    setTimeout(() => sparkToJar(bookEl), 350);
+    /* update potion jar fill */
+    setTimeout(() => updatePotionJar(), 400);
+    /* subtle green screen flash */
+    screenFlash('green');
+    /* show streak */
+    setTimeout(() => updateStreakDisplay(), 100);
+  } else {
+    state.streak = 0;
+    bookEl.classList.add('zapped-wrong');
+    burstParticles(bookEl, 'red', 14);
+    screenFlash('red');
+    /* clear streak display */
+    setTimeout(() => updateStreakDisplay(), 100);
+    /* reveal correct after a beat */
+    setTimeout(() => {
+      const correctBook = allBooks[correctIdx];
+      correctBook.classList.remove('dimmed');
+      correctBook.classList.add('reveal-correct');
+      drawSigil(correctBook);
+      burstParticles(correctBook, 'gold', 12);
+    }, 550);
+  }
+
+  setTimeout(() => advance(), isCorrect ? 1100 : 1900);
+}
+
+function burstParticles(el, color, count) {
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = `particle ${color}`;
+    p.style.left = cx + 'px';
+    p.style.top = cy + 'px';
+    const angle = (i / count) * Math.PI * 2 + Math.random() * 0.4;
+    const dist = 50 + Math.random() * 80;
+    p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1000);
+  }
+}
+
+/* ===== LIGHTNING BOLT ===== */
+function drawLightning(fromX, fromY, toX, toY, color) {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.style.cssText = `position:fixed;inset:0;pointer-events:none;z-index:8500;`;
+  svg.setAttribute('width', '100%');
+  svg.setAttribute('height', '100%');
+  svg.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
+
+  const dx = toX - fromX, dy = toY - fromY;
+  const segments = 8;
+  let path = `M ${fromX},${fromY}`;
+  for (let i = 1; i < segments; i++) {
+    const t = i / segments;
+    const baseX = fromX + dx * t;
+    const baseY = fromY + dy * t;
+    const jitter = 30 * (1 - Math.abs(t - 0.5) * 1.5);
+    const x = baseX + (Math.random() - 0.5) * jitter;
+    const y = baseY + (Math.random() - 0.5) * jitter;
+    path += ` L ${x},${y}`;
+  }
+  path += ` L ${toX},${toY}`;
+
+  /* outer glow */
+  const glow = document.createElementNS(svgNS, 'path');
+  glow.setAttribute('d', path);
+  glow.setAttribute('stroke', color);
+  glow.setAttribute('stroke-width', '7');
+  glow.setAttribute('fill', 'none');
+  glow.setAttribute('stroke-linecap', 'round');
+  glow.style.opacity = '0.55';
+  glow.style.filter = 'blur(4px)';
+  svg.appendChild(glow);
+
+  /* inner bolt */
+  const bolt = document.createElementNS(svgNS, 'path');
+  bolt.setAttribute('d', path);
+  bolt.setAttribute('stroke', '#fff5d8');
+  bolt.setAttribute('stroke-width', '2.5');
+  bolt.setAttribute('fill', 'none');
+  bolt.setAttribute('stroke-linecap', 'round');
+  bolt.style.filter = `drop-shadow(0 0 6px ${color})`;
+  svg.appendChild(bolt);
+
+  document.body.appendChild(svg);
+
+  bolt.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, fill: 'forwards' });
+  glow.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 380, fill: 'forwards' });
+  setTimeout(() => svg.remove(), 420);
+}
+
+/* ===== MAGICAL SIGIL ===== */
+function drawSigil(bookEl) {
+  const sigil = document.createElement('div');
+  sigil.className = 'sigil';
+  sigil.innerHTML = `
+    <svg viewBox="-50 -50 100 100">
+      <circle cx="0" cy="0" r="46" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.9"/>
+      <circle cx="0" cy="0" r="38" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.6" stroke-dasharray="2 4"/>
+      <path d="M0,-40 L11.7,-12.4 L38,-12.4 L17.1,4.7 L24.7,32 L0,15.4 L-24.7,32 L-17.1,4.7 L-38,-12.4 L-11.7,-12.4 Z"
+            fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
+      <circle cx="0" cy="-40" r="1.8" fill="currentColor"/>
+      <circle cx="38" cy="-12.4" r="1.5" fill="currentColor"/>
+      <circle cx="-38" cy="-12.4" r="1.5" fill="currentColor"/>
+      <circle cx="24.7" cy="32" r="1.5" fill="currentColor"/>
+      <circle cx="-24.7" cy="32" r="1.5" fill="currentColor"/>
+    </svg>
+  `;
+  bookEl.appendChild(sigil);
+  setTimeout(() => sigil.remove(), 1100);
+}
+
+/* ===== FLOATING +1 POTION TEXT ===== */
+function spawnFloatText(x, y, text, color) {
+  const f = document.createElement('div');
+  f.className = 'float-up';
+  f.textContent = text;
+  if (color) f.style.color = color;
+  f.style.left = x + 'px';
+  f.style.top = y + 'px';
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 1700);
+}
+
+/* ===== SCREEN FLASH ===== */
+function screenFlash(color) {
+  const f = document.createElement('div');
+  f.className = `screen-flash ${color}`;
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 500);
+}
+
+/* ===== STREAK ===== */
+function updateStreakDisplay() {
+  /* remove existing */
+  const existing = document.querySelector('.streak-display');
+  if (existing) existing.remove();
+  if (state.streak < 2) return;
+
+  const milestones = { 3: "ON FIRE", 5: "BLAZING", 7: "INFERNO", 10: "LEGENDARY" };
+  const isLegend = state.streak >= 7;
+  const label = milestones[state.streak] || "COMBO";
+
+  const el = document.createElement('div');
+  el.className = `streak-display${isLegend ? ' legendary' : ''}`;
+  el.innerHTML = `
+    <span class="flame">${isLegend ? '✦' : '🔥'}</span>
+    <span>${label}</span>
+    <span class="count">×${state.streak}</span>
+  `;
+  document.body.appendChild(el);
+
+  /* show milestone banner at named thresholds */
+  if (milestones[state.streak]) {
+    showMilestone(milestones[state.streak] + '!');
+  }
+}
+
+function showMilestone(text) {
+  const banner = document.createElement('div');
+  banner.className = 'milestone-banner';
+  banner.textContent = text;
+  document.body.appendChild(banner);
+  setTimeout(() => banner.remove(), 1400);
+}
+
+/* ===== CONFETTI ===== */
+function spawnConfetti(count = 40) {
+  const colors = ['#e0b96a', '#d6a8f0', '#6dd99a', '#ecdcb0', '#c0394a'];
+  for (let i = 0; i < count; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.background = colors[i % colors.length];
+    c.style.left = (Math.random() * 100) + '%';
+    c.style.top = '-20px';
+    c.style.animationDelay = (Math.random() * 0.5) + 's';
+    c.style.setProperty('--cx', (Math.random() - 0.5) * 200 + 'px');
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3500);
+  }
+}
+
+function sparkToJar(bookEl) {
+  const jar = document.getElementById('potion-jar');
+  if (!jar) return;
+  const bookRect = bookEl.getBoundingClientRect();
+  const jarRect = jar.getBoundingClientRect();
+  const startX = bookRect.left + bookRect.width / 2;
+  const startY = bookRect.top + bookRect.height / 2;
+  const endX = jarRect.left + jarRect.width / 2;
+  const endY = jarRect.top + jarRect.height / 2;
+
+  const spark = document.createElement('div');
+  spark.className = 'spark-trail';
+  spark.style.left = startX + 'px';
+  spark.style.top = startY + 'px';
+  document.body.appendChild(spark);
+
+  /* trigger transition */
+  requestAnimationFrame(() => {
+    spark.style.left = endX + 'px';
+    spark.style.top = endY + 'px';
+    spark.style.transform = 'scale(0.4)';
+    spark.style.opacity = '0.2';
+  });
+  setTimeout(() => {
+    spark.remove();
+    /* tiny burst on jar */
+    burstParticles(jar, 'green', 6);
+  }, 1000);
+}
+
+function updatePotionJar() {
+  const jar = document.getElementById('potion-jar');
+  const num = document.getElementById('potion-num');
+  if (!jar || !num) return;
+  num.textContent = state.sectionScore;
+  const fillPct = (state.sectionScore / QUESTIONS_PER_LEVEL) * 100;
+  /* mutate the transform on the liquid group so CSS transition fires */
+  const liquidGroup = jar.querySelector('.liquid-group');
+  if (liquidGroup) {
+    const offset = (1 - fillPct / 100) * 78;
+    liquidGroup.style.transform = `translateY(${offset}px)`;
+  }
+  if (state.sectionScore === 10) {
+    jar.classList.add('full');
+    setTimeout(() => jar.classList.remove('full'), 1000);
+  }
+}
+
+function advance() {
+  state.totalQuestions++;
+  state.questionIndex++;
+  state.awaitingNext = false;
+
+  if (state.questionIndex >= QUESTIONS_PER_LEVEL) {
+    state.testedLevels[state.currentLevel] = state.sectionScore;
+    finishSection();
+  } else {
+    loadQuestionOptions();
+    renderQuestion();
+  }
+}
+
+/* ===== SECTION COMPLETE ===== */
+function finishSection() {
+  const score = state.sectionScore;
+  const level = state.currentLevel;
+  const nextLevel = decideNextLevel(score, level);
+
+  let stopReason = null;
+  if (state.totalQuestions >= MAX_QUESTIONS) stopReason = 'max-reached';
+  else if (nextLevel < 1 || nextLevel > 14) stopReason = 'out-of-range';
+  else if (state.testedLevels[nextLevel] !== undefined) stopReason = 'already-tested';
+
+  renderSectionComplete(score, level, nextLevel, stopReason);
+}
+
+function renderSectionComplete(score, level, nextLevel, stopReason) {
+  document.body.classList.remove('game-mode');
+  wandCursor.classList.remove('active');
+  setBodyClass();
+
+  /* clear lingering streak display */
+  const streakEl = document.querySelector('.streak-display');
+  if (streakEl) streakEl.remove();
+
+  /* celebration for strong scores */
+  if (score >= 8 && !accessibleMode) {
+    spawnConfetti(score === 10 ? 60 : 35);
+  }
+
+  let message, info, btnText, btnAction;
+
+  if (stopReason) {
+    message = score === 10 ? "Spectacular." : score >= 7 ? "Well cast." : score >= 4 ? "Nicely done." : "Quest complete.";
+    info = "Tallying your spellbound knowledge…";
+    btnText = "See Results";
+    btnAction = `showResults()`;
+  } else {
+    if (score >= 9) {
+      message = "Magnificent! Skipping ahead.";
+      info = `You mastered the <strong>${LEVEL_NAMES[level]} 1000</strong>. Ascending past the ${LEVEL_NAMES[level+1]} 1000 (assumed known) to the <strong>${LEVEL_NAMES[nextLevel]} 1000</strong>.`;
+    } else if (score >= 6) {
+      message = score === 8 ? "Strong work." : "Steady progress.";
+      info = `Climbing to the <strong>${LEVEL_NAMES[nextLevel]} 1000</strong>.`;
+    } else {
+      message = "Drawing back to a more familiar shelf.";
+      info = `Stepping back to the <strong>${LEVEL_NAMES[nextLevel]} 1000</strong>.`;
+    }
+    btnText = "Continue";
+    btnAction = `loadSection(${nextLevel}); renderQuestion();`;
+  }
+
+  const wrap = accessibleMode ? 'acc-stage' : 'stage';
+  const sc = (
+    `<div class="screen section-complete">
+      <div class="section-eyebrow">${LEVEL_NAMES[level]} 1000 · Complete</div>
+      <div class="section-score">${score}<span class="of">/10</span></div>
+      <div class="section-message">${message}</div>
+      <div class="section-divider">✦ ✦ ✦</div>
+      <div class="section-info">${info}</div>
+      <button class="btn" onclick="${btnAction}">${btnText}</button>
+    </div>`
+  );
+
+  if (accessibleMode) {
+    render(`<div class="${wrap}">${sc}</div>`);
+  } else {
+    render(sc);
+  }
+}
+
+/* ===== RESULTS ===== */
+function showResults() {
+  document.body.classList.remove('game-mode');
+  wandCursor.classList.remove('active');
+  setBodyClass();
+
+  /* clear streak */
+  const streakEl = document.querySelector('.streak-display');
+  if (streakEl) streakEl.remove();
+
+  const { total } = calculateVocabSize();
+  const rank = getRank(total);
+  const hedge = shouldHedge();
+
+  /* big finale confetti */
+  if (!accessibleMode) {
+    spawnConfetti(80);
+    setTimeout(() => spawnConfetti(40), 600);
+  }
+
+  const lowestTested = Math.min(...Object.keys(state.testedLevels).map(Number));
+  const rowsHtml = [];
+  for (let level = 1; level <= 14; level++) {
+    if (state.testedLevels[level] !== undefined) {
+      const s = state.testedLevels[level];
+      rowsHtml.push(`<div class="breakdown-row tested"><span class="lvl">${level}K</span><span class="tag">tested</span><span class="frac">${s}/10</span><span class="add">+${s * 100}</span></div>`);
+    } else if (state.skippedLevels.has(level)) {
+      rowsHtml.push(`<div class="breakdown-row skipped"><span class="lvl">${level}K</span><span class="tag">skipped</span><span class="frac">assumed</span><span class="add">+1000</span></div>`);
+    } else if (level < lowestTested) {
+      rowsHtml.push(`<div class="breakdown-row assumed"><span class="lvl">${level}K</span><span class="tag">assumed</span><span class="frac">—</span><span class="add">+1000</span></div>`);
+    }
+  }
+
+  const hedgeHtml = hedge ? `
+    <div class="hedge-note">
+      <div class="wow">✦ Wow! ✦</div>
+      <div class="text">You scored at or near perfect on the highest band reached. Your true vocabulary is likely <strong style="color:var(--magic-glow);font-style:normal">at least</strong> this size — and may well be larger. Consider exploring even rarer words to find your ceiling.</div>
+    </div>
+  ` : '';
+
+  const prefix = hedge ? `<span class="vocab-prefix">at least</span>` : '';
+
+  const html = `
+    <div class="screen results">
+      <div class="results-eyebrow">Your Estimated Vocabulary</div>
+      <h2 class="results-title">${hedge ? 'A Truly Vast Library' : 'The Quest is Complete'}</h2>
+
+      <div class="vocab-display">
+        ${prefix}
+        <div class="vocab-size">${total.toLocaleString()}</div>
+        <span class="vocab-suffix">Word Families</span>
+      </div>
+
+      ${hedgeHtml}
+
+      <div class="rank-card">
+        <div class="rank-eyebrow">Vocabulary Tier</div>
+        <div class="rank-name">${rank.name}</div>
+        <div class="rank-desc">${rank.desc}</div>
+      </div>
+
+      <div class="breakdown">
+        <div class="breakdown-header">
+          <span>Band</span>
+          <span>Contribution</span>
+        </div>
+        ${rowsHtml.join('')}
+        <div class="breakdown-total">
+          <span class="label">Total</span>
+          <span class="value">${total.toLocaleString()}</span>
+        </div>
+      </div>
+
+      <div class="results-actions">
+        <button class="btn" onclick="restart()">Take the Quest Again</button>
+        <button class="btn btn-ghost" onclick="copyResults(${total})">Copy Result</button>
+      </div>
+
+      <p class="results-footer">
+        Estimate based on a 30-question adaptive sampling of word-frequency bands 1K–14K.<br>
+        Word list and item design from Nation &amp; Beglar's Vocabulary Size Test.
+      </p>
+    </div>
+  `;
+
+  if (accessibleMode) {
+    render(`<div class="acc-stage">${html}</div>`);
+  } else {
+    render(html);
+  }
+}
+
+function copyResults(total) {
+  const breakdown = state.levelOrder.map(l => `${l}K: ${state.testedLevels[l]}/10`).join(', ');
+  const prefix = shouldHedge() ? 'at least ' : '';
+  const text = `My Vocabulary Quest result: ${prefix}${total.toLocaleString()} word families. Sections — ${breakdown}.`;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = event.target;
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = orig, 1500);
+    });
+  }
+}
+
+/* ===== ACCESSIBLE QUESTION ===== */
+function renderQuestionAccessible() {
+  document.body.classList.remove('game-mode');
+  wandCursor.classList.remove('active');
+  setBodyClass();
+
+  const q = state.currentQuestions[state.questionIndex];
+  const sectionLabel = LEVEL_NAMES[state.currentLevel];
+  const progress = (state.totalQuestions / MAX_QUESTIONS) * 100;
+
+  const optionsHtml = state.optionOrder.map((origIdx, displayIdx) => {
+    const letter = String.fromCharCode(97 + displayIdx);
+    return `
+      <button class="acc-option" onclick="selectAnswerAcc(${displayIdx})" data-idx="${displayIdx}">
+        <span class="ltr">${letter}</span>
+        <span>${q.options[origIdx]}</span>
+      </button>
+    `;
+  }).join('');
+
+  render(`
+    <div class="acc-stage">
+      <div class="screen">
+        <div class="acc-header">
+          <span style="color:#c8552d;font-weight:600">${state.currentLevel}K — ${sectionLabel} 1000</span>
+          <span>Q ${state.totalQuestions + 1} / ${MAX_QUESTIONS}</span>
+        </div>
+        <div class="acc-progress-rail"><div class="acc-progress-fill" style="width:${progress}%"></div></div>
+        <div style="font-size:11px;color:#8b7d6b;margin-bottom:24px;letter-spacing:0.05em">Section: ${state.questionIndex + 1} / 10 · Score: ${state.sectionScore}</div>
+
+        <div class="acc-keyword">${q.word}</div>
+        <div class="acc-context">${q.sentence.replace(/<b>/g,'<span class="key">').replace(/<\/b>/g,'</span>')}</div>
+        <div class="acc-prompt">Choose the closest meaning</div>
+        <div class="acc-options" id="acc-options">${optionsHtml}</div>
+
+        <div class="mode-toggle active" onclick="toggleAccessible()" style="position:fixed;top:14px;right:14px">
+          <span>Accessible</span><span class="switch"></span>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+function selectAnswerAcc(displayIdx) {
+  if (state.awaitingNext) return;
+  state.awaitingNext = true;
+  const correctIdx = state.shuffledCorrect;
+  const isCorrect = displayIdx === correctIdx;
+  if (isCorrect) state.sectionScore++;
+
+  const buttons = document.querySelectorAll('.acc-option');
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correctIdx) btn.classList.add('correct');
+    if (i === displayIdx && !isCorrect) btn.classList.add('wrong');
+    if (i !== correctIdx && i !== displayIdx) btn.classList.add('fade');
+  });
+  setTimeout(() => advance(), isCorrect ? 600 : 1100);
+}
+
+/* ===== TOGGLE / FLOW ===== */
+function toggleAccessible() {
+  accessibleMode = !accessibleMode;
+  setBodyClass();
+  /* re-render current screen */
+  if (!state) {
+    renderWelcome();
+  } else if (state.questionIndex < QUESTIONS_PER_LEVEL && state.totalQuestions < MAX_QUESTIONS) {
+    renderQuestion();
+  } else {
+    renderWelcome();
+  }
+}
+
+function startTest() { initState(); renderQuestion(); }
+function restart() { initState(); renderWelcome(); }
+
+renderWelcome();
+</script>
+</body>
+</html>
